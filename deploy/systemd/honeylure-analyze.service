@@ -1,0 +1,39 @@
+# /etc/systemd/system/honeylure-analyze.service - ingest + enrich + report (oneshot)
+# Runs as a different user from the sensor: it may make outbound HTTPS/HTTP calls for
+# enrichment, while the sensor's UID is firewalled from all egress.
+
+[Unit]
+Description=honeylure analyzer (ingest, enrich, HTML report)
+After=honeylure.service
+
+[Service]
+Type=oneshot
+User=honeylure-analyzer
+Group=honeylure-analyzer
+SupplementaryGroups=honeylure
+EnvironmentFile=-/etc/honeylure/analyzer.env
+Environment=HONEYLURE_LOG_DIR=/var/log/honeylure HONEYLURE_DATA_DIR=/var/lib/honeylure-analyzer PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/honeylure/venv/bin/python -m honeylure analyze
+StateDirectory=honeylure-analyzer
+StateDirectoryMode=0750
+
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/var/log/honeylure /opt/honeylure
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=256M
+CPUQuota=50%
+Nice=10

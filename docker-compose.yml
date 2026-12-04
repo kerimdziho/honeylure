@@ -1,0 +1,89 @@
+# honeylure - hardened compose stack
+#
+#   make init          # create ./data with the right owner (uid 10001)
+#   docker compose up -d --build
+#   docker compose --profile tools run --rm analyzer        # ingest + enrich + report
+#   sudo ./deploy/firewall/docker-egress-lockdown.sh        # block sensor egress (recommended)
+#
+# The sensor is the only internet-facing service. It has no outbound need at all,
+# so egress from its network is blocked at the host firewall (see script above).
+# The analyzer runs on demand, on a *separate* network, with read-only access
+# to the logs.
+
+name: honeylure
+
+x-hardening: &hardening
+  read_only: true                      # immutable root filesystem
+  cap_drop: [ALL]                      # binds 8080 inside, so needs no capabilities
+  security_opt:
+    - no-new-privileges:true           # blocks setuid escalation
+  user: "10001:10001"
+  init: true                           # reap zombies, forward signals
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=16m
+
+services:
+  sensor:
+    <<: *hardening
+    build: .
+    image: honeylure:1.0.0
+    container_name: honeylure-sensor
+    restart: unless-stopped
+    environment:
+      HONEYLURE_SENSOR_ID: ${HONEYLURE_SENSOR_ID:-sensor-01}
+      HONEYLURE_LOG_PASSWORDS: ${HONEYLURE_LOG_PASSWORDS:-true}
+      HONEYLURE_TARPIT_SECONDS: "1.5"
+      HONEYLURE_MAX_CONNECTIONS: "64"
+      HONEYLURE_DECOY_DIR: /decoys
+    ports:
+      # Controlled exposure: publish exactly one port. Change the left side to
+      # "80" on a dedicated VPS. Use "127.0.0.1:8080:8080" while testing locally.
+      - "${HONEYLURE_PUBLISH:-8080}:8080"
+    volumes:
+      - ./data:/data:rw                # JSONL logs land in ./data/logs
+      - ./decoys:/decoys:ro            # optional canary-token overrides
+    networks: [dmz]
+    ulimits:
+      nofile: { soft: 4096, hard: 4096 }
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 128M, pids: 128 }   # pids caps fork bombs
+        reservations: { memory: 32M }
+    logging:                           # container stdout is tiny; real data goes to ./data
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  analyzer:
+    <<: *hardening
+    image: honeylure:1.0.0
+    profiles: [tools]                  # only runs when explicitly requested
+    environment:
+      HONEYLURE_ENRICH_PROVIDER: ${HONEYLURE_ENRICH_PROVIDER:-ipapi}   # ipapi | maxmind | none
+      HONEYLURE_GEOIP_CITY_DB: /geoip/GeoLite2-City.mmdb
+      HONEYLURE_GEOIP_ASN_DB: /geoip/GeoLite2-ASN.mmdb
+    volumes:
+      - ./data/logs:/data/logs:ro      # analyzer can never alter evidence
+      - ./data/db:/data/db:rw
+      - ./data/reports:/data/reports:rw
+      - ./geoip:/geoip:ro
+    entrypoint: ["python", "-m", "honeylure"]
+    # explicit paths so the read-only logs dir is never written to
+    command: ["analyze", "--db", "/data/db/honeylure.db", "--out", "/data/reports/report.html"]
+    networks: [analysis]
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 256M, pids: 64 }
+
+networks:
+  dmz:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.250.0/24      # fixed so the egress firewall rule can target it
+    driver_opts:
+      com.docker.network.bridge.name: br-honeylure
+      com.docker.network.bridge.enable_icc: "false"   # no container-to-container traffic
+  analysis:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_icc: "false"

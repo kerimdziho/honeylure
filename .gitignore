@@ -1,0 +1,22 @@
+# captured evidence - never commit (third-party IPs, credentials, live malware URLs)
+data/
+demo/
+findings/raw/
+*.jsonl
+*.jsonl.*
+*.db
+*.db-*
+*.mmdb
+geoip/*
+!geoip/.gitkeep
+decoys/*
+!decoys/README.md
+
+# python / tooling
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+.env

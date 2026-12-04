@@ -1,0 +1,31 @@
+[project]
+name = "honeylure"
+version = "1.0.0"
+description = "Low-interaction web/API honeypot with offline-first threat-intel tooling"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []            # the sensor is standard-library only, on purpose
+
+[project.optional-dependencies]
+maxmind = ["maxminddb>=2.5"]
+
+[project.scripts]
+honeylure = "honeylure.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["honeylure"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "S", "UP"]
+ignore = ["S104", "S310", "S311", "UP007", "UP045"]   # 0.0.0.0 bind, fixed-URL urlopen, demo RNG
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]

@@ -1,0 +1,16 @@
+#!/usr/sbin/nft -f
+# Native-host egress lockdown for the sensor's UID.
+# Load:    sudo nft -f deploy/firewall/nftables-honeylure.nft
+# Persist: include this file from /etc/nftables.conf
+#
+# The sensor user may answer inbound connections but may not open new ones.
+# The analyzer runs as a different user and is unaffected.
+
+table inet honeylure {
+    chain output {
+        type filter hook output priority filter; policy accept;
+        meta skuid "honeylure" ct state established,related accept
+        meta skuid "honeylure" oif "lo" accept
+        meta skuid "honeylure" ct state new log prefix "honeylure-egress-drop: " level warn drop
+    }
+}
