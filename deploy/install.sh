@@ -29,7 +29,7 @@ if [[ "${1:-}" == "--uninstall" ]]; then
 fi
 
 command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
-python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' || { echo "python >= 3.9 required" >&2; exit 1; }
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || { echo "python >= 3.10 required" >&2; exit 1; }
 python3 -m venv --help >/dev/null 2>&1 || { echo "install python3-venv first" >&2; exit 1; }
 
 echo "[1/5] service users"

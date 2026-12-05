@@ -12,15 +12,16 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false          # one version failing must not cancel the others
       matrix:
-        python: ["3.9", "3.12", "3.13"]
+        python: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
       - name: Lint
-        run: pip install ruff && ruff check honeylure tests tools
+        run: pip install "ruff==0.16.9" && ruff check honeylure tests tools
       - name: Unit + end-to-end tests
         run: python -m unittest -v
 

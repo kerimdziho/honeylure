@@ -44,7 +44,7 @@ class Config:
     log_body_chars: int = 4096         # body text kept per event (full sha256 always kept)
 
     @classmethod
-    def from_env(cls, env: dict | None = None) -> "Config":
+    def from_env(cls, env: dict | None = None) -> Config:
         env = os.environ if env is None else env
         kwargs = {}
         for f in fields(cls):

@@ -148,7 +148,7 @@ class HoneypotHandler(BaseHTTPRequestHandler):
             return b""
         try:
             return self.rfile.read(length)
-        except (socket.timeout, OSError):
+        except (TimeoutError, OSError):
             return b""
 
     def _dispatch(self):

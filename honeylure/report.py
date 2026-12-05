@@ -97,14 +97,17 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-i
 .tile,.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px}
 .tile .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}.tile .l{color:var(--ink-2);font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:16px}
-table{width:100%;border-collapse:collapse}td,th{padding:5px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
-th{font-size:12px;color:var(--ink-2);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:1%}
+table{width:100%;border-collapse:collapse}
+td,th{padding:5px 6px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{font-size:12px;color:var(--ink-2);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;width:1%}
 td.k{font-family:var(--mono);font-size:12.5px;word-break:break-all}
 .barcell{width:34%}.bar{height:10px;border-radius:0 4px 4px 0;background:var(--series);min-width:2px}
 tr:hover .bar{background:var(--series-hover)}
 .tl svg{width:100%;height:auto;display:block}.tl rect.b{fill:var(--series)}.tl rect.b:hover{fill:var(--series-hover)}
 .tl text{fill:var(--ink-2);font-size:11px}.tl line{stroke:var(--rule)}
-.chip{display:inline-block;background:var(--chip);border-radius:4px;padding:0 6px;margin:1px 2px 1px 0;font-size:11.5px;font-family:var(--mono)}
+.chip{display:inline-block;background:var(--chip);border-radius:4px;padding:0 6px;
+margin:1px 2px 1px 0;font-size:11.5px;font-family:var(--mono)}
 .payloads td{font-size:12.5px}.payloads .k{max-width:520px}
 footer{margin-top:28px;font-size:12px;color:var(--ink-2)}
 """
@@ -203,7 +206,8 @@ def render(data: dict) -> str:
 <meta name="referrer" content="no-referrer">
 <title>honeylure threat report</title><style>{CSS}</style></head>
 <body><main>
-<header><h1>honeylure threat report</h1><span class="muted">{window} &middot; generated {_e(data["generated"])}</span></header>
+<header><h1>honeylure threat report</h1>
+<span class="muted">{window} &middot; generated {_e(data["generated"])}</span></header>
 {SIM_BANNER if data.get("simulated") else ""}
 <div class="tiles">{tiles_html}</div>
 {_timeline(data["timeline"], data["bucket"])}
